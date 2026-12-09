@@ -47,7 +47,7 @@
   .sw.R{background:var(--R);border-radius:3px;width:10px;height:22px;margin:0 6px}
   .sw.E{background:var(--E);border-radius:3px;width:16px;height:22px;margin:0 3px}
   .sw.C{background:var(--C);border-radius:50%;width:20px;height:20px;margin:0 1px}
-  .sw.A{background:var(--A);clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .sw.A{background:var(--A);-webkit-clip-path:polygon(50% 0,100% 100%,0 100%);clip-path:polygon(50% 0,100% 100%,0 100%)}
 
   .list{display:flex;flex-direction:column;gap:1px}
   .li{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:13px}
@@ -63,7 +63,7 @@
 
   /* map */
   .mapwrap{position:relative;min-width:0;min-height:0;background:#dcdad5}
-  .viewport{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+  .viewport{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;cursor:grab;touch-action:none}
   .viewport.panning{cursor:grabbing}
   .world{position:absolute;left:0;top:0;width:3024px;height:2160px;transform-origin:0 0;background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.18)}
   .world img{position:absolute;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;max-width:none}
@@ -79,7 +79,7 @@
 
   .piece{z-index:5;position:absolute;transform:translate(-50%,-50%) scale(var(--ps,1));cursor:move;touch-action:none}
   .piece .shape{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--rot,0deg));box-shadow:0 1px 2px rgba(0,0,0,.35)}
-  .piece::before{content:"";position:absolute;inset:-5px}
+  .piece::before{content:"";position:absolute;top:-5px;left:-5px;right:-5px;bottom:-5px}
   .piece .lbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:9px;font-weight:700;color:#111;pointer-events:none;text-shadow:0 0 2px rgba(255,255,255,.6);white-space:nowrap}
   .piece.E .lbl{color:#fff;text-shadow:none}
   .piece.A .lbl{top:62%}
@@ -90,10 +90,10 @@
   .piece.R .shape{width:19px;height:66px;background:var(--R);border-radius:2px}
   .piece.E .shape{width:26px;height:37px;background:var(--E);border-radius:2px}
   .piece.C .shape{width:25px;height:25px;background:var(--C);border-radius:50%}
-  .piece.A .shape{width:28px;height:26px;background:var(--A);clip-path:polygon(50% 0,100% 100%,0 100%);box-shadow:none}
+  .piece.A .shape{width:28px;height:26px;background:var(--A);-webkit-clip-path:polygon(50% 0,100% 100%,0 100%);clip-path:polygon(50% 0,100% 100%,0 100%);box-shadow:none}
   .piece.T{width:29px;height:19px}.piece.R{width:19px;height:66px}.piece.E{width:26px;height:37px}.piece.C{width:25px;height:25px}.piece.A{width:28px;height:26px}
   .piece.sel{z-index:10}
-  .piece.sel .ring{position:absolute;inset:-6px;border:2px solid #111;border-radius:6px;pointer-events:none;animation:pulse 1.4s ease-in-out infinite}
+  .piece.sel .ring{position:absolute;top:-6px;left:-6px;right:-6px;bottom:-6px;border:2px solid #111;border-radius:6px;pointer-events:none;animation:pulse 1.4s ease-in-out infinite}
   .piece.C.sel .ring{border-radius:50%}
   .piece.dragging{z-index:11}
   .piece.dragging .shape{box-shadow:0 5px 12px rgba(0,0,0,.4)}
@@ -165,7 +165,7 @@
   .lgd{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:4px 0}
 
   /* modal */
-  .modal{position:fixed;inset:0;background:rgba(20,24,34,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(20,24,34,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
   .modal.open{display:flex}
   .card{background:#fff;border-radius:14px;max-width:720px;width:100%;max-height:90vh;display:flex;flex-direction:column;padding:18px;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
   .card h2{margin:0;font-size:17px}
@@ -224,13 +224,14 @@
       <button class="btn danger" id="btnResetLayout">Reset layout</button>
     </div>
     <div class="viewport" id="viewport">
-      <div class="world" id="world"><div id="tileHost"></div><img id="street" alt="Street map overlay" src="street.webp"></div>
+      <div class="world" id="world"><div id="tileHost"></div><img id="street" alt="Street map overlay" src="street.png"></div>
     </div>
     <div class="zoom">
       <button class="btn" id="zin" aria-label="Zoom in">+</button>
       <button class="btn" id="zout" aria-label="Zoom out">−</button>
       <button class="btn" id="zfit" aria-label="Fit map" style="font-size:12px">Fit</button>
     </div>
+    <div id="maperr" style="display:none;position:absolute;left:12px;right:12px;top:60px;z-index:6;background:#fff6dd;border:1px solid #f0dca0;border-radius:8px;padding:8px 12px;font-size:13px">The CAD map images didn't load. Check your connection and reload the page.</div>
     <div class="hint">Scroll to zoom into the CAD detail · drag empty map to pan · arrow keys nudge the selected piece (Shift = bigger steps)</div>
   </main>
 
@@ -366,6 +367,7 @@
     scheduleTiles();
   }
   var TW=2048,tileHost=$('tileHost'),tiles={},tq=0;
+  function tileErr(){var b=$('maperr');if(b)b.style.display='block';}
   function scheduleTiles(){if(tq)return;tq=requestAnimationFrame(function(){tq=0;updateTiles();});}
   function updateTiles(){
     var r=vp.getBoundingClientRect();
@@ -380,7 +382,7 @@
       for(var ty=c;ty<=d;ty++)for(var tx=a;tx<=b;tx++){
         var key=L+'/'+tx+'_'+ty;need[key]=1;
         if(!tiles[key]){
-          var im=new Image();im.draggable=false;im.alt='';im.src='tiles/'+key+'.webp';
+          var im=new Image();im.draggable=false;im.alt='';im.onerror=tileErr;im.src='tiles/'+key+'.png';
           im.style.cssText='left:'+tx*ts+'px;top:'+ty*ts+'px;width:'+Math.min(ts,W-tx*ts)+'px;height:'+Math.min(ts,H-ty*ts)+'px;z-index:'+L;
           tileHost.appendChild(im);tiles[key]=im;
         }
