@@ -634,7 +634,11 @@
     });
     $('pDel').onclick=function(){
       if(!delArm){delArm=true;this.textContent='Click again to confirm delete';return;}
-      state.pieces=state.pieces.filter(function(x){return x!==p;});state.sel=null;save();renderLegend();renderAllPieces();renderList();renderPanel();
+      var gone=p.id,ty=p.type;
+      state.pieces=state.pieces.filter(function(x){return x!==p;});state.sel=null;
+      var moved=renumber(ty);
+      save();renderLegend();renderAllPieces();renderList();renderPanel();
+      toast('Deleted '+gone+(moved?' · '+moved+' '+TYPES[ty].single.toLowerCase()+(moved>1?'s':'')+' renumbered':''));
     };
   }
   // delegated handlers for faces & content (bound once)
@@ -662,6 +666,13 @@
       }
     });
   })();
+  // keep numbering gapless within a sign type (T-1..T-n), preserving current order; returns how many ids changed
+  function renumber(type){
+    var list=state.pieces.filter(function(x){return x.type===type;}).sort(function(a,b){return numKey(a.id)[1]-numKey(b.id)[1];});
+    var changed=0;
+    list.forEach(function(x,i){var id=TYPES[type].prefix+'-'+(i+1);if(x.id!==id){x.id=id;changed++;}});
+    return changed;
+  }
   var lt;function renderListLight(){clearTimeout(lt);lt=setTimeout(renderList,250);}
   function updatePos(){var p=byId(state.sel),e=$('pos');if(p&&e)e.textContent='Map position: '+p.x+', '+p.y;}
 
