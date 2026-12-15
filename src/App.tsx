@@ -136,22 +136,22 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <div className="grid h-screen grid-cols-[260px_minmax(0,1fr)_340px] grid-rows-[auto_minmax(0,1fr)] bg-[#f4f3f0] text-sm text-foreground max-[980px]:block max-[980px]:h-auto">
-        <header className="col-span-full flex items-center gap-3 border-b bg-background px-4 py-2.5">
+      <div className="grid h-screen grid-cols-[260px_minmax(0,1fr)_340px] grid-rows-[auto_minmax(0,1fr)] bg-canvas text-sm text-foreground max-[980px]:block max-[980px]:h-auto">
+        <header className="col-span-full flex items-center gap-3 border-b bg-background px-5 py-3">
           <div>
-            <h1 className="text-base font-bold tracking-tight">Citi Field Wayfinding &amp; Signage Planner</h1>
+            <h1 className="text-base font-semibold leading-snug tracking-tight">Citi Field Wayfinding &amp; Signage Planner</h1>
             <div className="text-xs text-muted-foreground max-[980px]:hidden">Drag pieces to reposition · click a piece to add notes and strategy · auto-saved in this browser</div>
           </div>
           <div className="flex-1" />
-          <Button variant="outline" onClick={() => setExp({ open: true, mode: "tsv" })}>Summary</Button>
-          <Button onClick={() => setExp({ open: true, mode: "json" })}>Export / Import</Button>
+          <Button variant="outline" onClick={() => setExp({ open: true, mode: "tsv" })}>Summary table</Button>
+          <Button variant="outline" onClick={() => setExp({ open: true, mode: "json" })}>Export / Import</Button>
         </header>
 
         <LeftPanel types={types} order={order} counts={counts} allPieces={st.pieces} pieces={mapPieces} hidden={st.hidden} selected={sel?.id ?? null} mapName={map.name}
           onToggle={(t) => patch({ hidden: { ...st.hidden, [t]: !st.hidden[t] } })} onSelect={select} onAdd={(t) => addPiece(t)} onNewSign={() => setNewSign(true)}
           onDeleteType={(t) => { setSt((s) => ({ ...s, customTypes: s.customTypes.filter((x) => x.id !== t), pieces: s.pieces.filter((p) => p.type !== t) })); setSelected(null) }} />
 
-        <main className="relative min-h-0 min-w-0 bg-[#dcdad5] max-[980px]:h-[62vh]">
+        <main className="relative min-h-0 min-w-0 bg-canvas-map max-[980px]:h-[62vh]">
           <MapView ref={mapRef} map={map} imageUrl={imageUrl} pieces={mapPieces} types={types} hidden={st.hidden} base={st.base} op={st.op}
             labels={st.labels} locked={st.locked} highlightUnfilled={hl} selected={sel?.id ?? null}
             onSelect={setSelected} onMove={(id, x, y) => updatePiece(id, { x, y })} onMoveEnd={() => {}} onTilesError={() => setTilesErr(true)} />
@@ -159,8 +159,8 @@ export default function App() {
             onMap={(id) => { patch({ mapId: id }); setSelected(null) }} onUpload={uploadMap} onDelete={deleteMap}
             onBase={(b) => patch({ base: b })} onOp={(n) => patch({ op: n })} onLabels={() => patch({ labels: !st.labels })} onLock={() => patch({ locked: !st.locked })} onHl={() => setHl(!hl)}
             onResetLayout={() => { setSt((s) => ({ ...s, pieces: s.pieces.map((p) => (p.mapId === s.mapId ? { ...p, x: p.ox, y: p.oy, rot: p.orot } : p)) })); toast("Pieces on this map returned to their original positions (notes kept)") }} />
-          {tilesErr && map.kind === "cad" && <div className="absolute inset-x-3 top-16 z-10 rounded-lg border border-[#f0dca0] bg-[#fff6dd] px-3 py-2 text-[13px]">The CAD map images didn&rsquo;t load. Check your connection and reload the page.</div>}
-          <div className="absolute bottom-3 left-3 z-10 max-w-[60%] rounded-lg border bg-background/90 px-2.5 py-1.5 text-xs text-muted-foreground">Scroll to zoom · drag empty map to pan · arrow keys nudge the selected piece (Shift = bigger steps)</div>
+          {tilesErr && map.kind === "cad" && <div className="absolute inset-x-3 top-28 z-10 rounded-xl border border-warning-border bg-warning px-3.5 py-2.5 text-sm text-warning-foreground shadow-sm">The CAD map images didn&rsquo;t load. Check your connection and reload the page.</div>}
+          <div className="absolute bottom-3 left-3 z-10 max-w-[60%] rounded-xl border bg-background px-3 py-2 text-xs text-muted-foreground shadow-sm">Scroll to zoom · drag empty map to pan · arrow keys nudge the selected piece (Shift = bigger steps)</div>
         </main>
 
         <aside className="overflow-auto border-l bg-background max-[980px]:border-t max-[980px]:border-l-0">

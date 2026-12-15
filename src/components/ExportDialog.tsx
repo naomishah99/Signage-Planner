@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { Copy } from "lucide-react"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -53,12 +54,15 @@ export default function ExportDialog({ open, onOpenChange, initial, state, types
             ? "Copy this JSON and keep it as a backup, or paste JSON here and press “Load pasted JSON” to restore a layout. Uploaded map images are not included — re-upload them on a new browser."
             : "Copy and paste straight into Google Sheets or Excel — one row per sign."}</DialogDescription>
         </DialogHeader>
-        <Textarea ref={ref} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} className="h-72 font-mono text-xs whitespace-pre" />
-        <DialogFooter className="sm:justify-start">
-          <Button onClick={copy}>Copy</Button>
-          <Button variant="outline" onClick={() => setMode("json")}>Show JSON (backup)</Button>
-          <Button variant="outline" onClick={() => setMode("tsv")}>Show table (paste into Sheets)</Button>
-          <Button variant="outline" onClick={load}>Load pasted JSON</Button>
+        <div role="group" aria-label="View" className="inline-flex w-fit gap-1 rounded-lg bg-muted p-1">
+          {([["json", "JSON backup"], ["tsv", "Table for Sheets"]] as const).map(([m, label]) => (
+            <Button key={m} size="sm" variant={mode === m ? "outline" : "ghost"} aria-pressed={mode === m} className={mode === m ? "shadow-sm" : "text-muted-foreground"} onClick={() => setMode(m)}>{label}</Button>
+          ))}
+        </div>
+        <Textarea ref={ref} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} aria-label={mode === "json" ? "Exported JSON" : "Summary table"} className="h-72 resize-none font-mono text-xs whitespace-pre" />
+        <DialogFooter className="sm:justify-between">
+          {mode === "json" ? <Button variant="outline" onClick={load}>Load pasted JSON</Button> : <span />}
+          <Button onClick={copy}><Copy />Copy to clipboard</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

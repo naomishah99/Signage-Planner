@@ -178,17 +178,17 @@ const MapView = forwardRef<MapHandle, Props>(function MapView(props, ref) {
                 {Icon && <div className="pointer-events-none absolute inset-0 grid place-items-center" style={{ color: ink }}><Icon size={Math.min(w, h) * 0.7} strokeWidth={2.4} /></div>}
                 {labels && !Icon && <div className="pointer-events-none absolute left-1/2 whitespace-nowrap text-[9px] font-bold" style={{ top: t.shape === "triangle" ? "62%" : "50%", transform: "translate(-50%,-50%)", color: ink, textShadow: ink === "#fff" ? "none" : "0 0 2px rgba(255,255,255,.6)" }}>{p.id}</div>}
                 {labels && Icon && <div className="pointer-events-none absolute left-1/2 top-full mt-px whitespace-nowrap rounded bg-white/85 px-0.5 text-[8px] font-bold leading-tight text-black" style={{ transform: "translateX(-50%)" }}>{p.id}</div>}
-                <span className={"pointer-events-none absolute -right-1 -top-1 z-[2] size-[9px] rounded-full border-[1.5px] border-white " + ({ approved: "bg-[#2e9e5b]", review: "bg-[#e0a21a]", hold: "bg-[#d0453d]", proposed: "bg-[#c4c8d0]" }[p.status])} />
+                <span className={"pointer-events-none absolute -right-1 -top-1 z-[2] size-[9px] rounded-full border-[1.5px] border-white " + ({ approved: "bg-status-approved", review: "bg-status-review", hold: "bg-status-hold", proposed: "bg-status-proposed" }[p.status])} />
                 {sel && <div className="pointer-events-none absolute -inset-1.5 animate-pulse border-2 border-black" style={{ borderRadius: t.shape === "circle" ? "50%" : 6 }} />}
               </div>
             )
           })}
         </div>
       </div>
-      <div className="absolute bottom-3 right-3 z-10 flex flex-col gap-1">
-        <Button variant="outline" size="icon" aria-label="Zoom in" onClick={() => zoomAt(1.3, size.w / 2, size.h / 2)}><Plus /></Button>
-        <Button variant="outline" size="icon" aria-label="Zoom out" onClick={() => zoomAt(1 / 1.3, size.w / 2, size.h / 2)}><Minus /></Button>
-        <Button variant="outline" size="icon" aria-label="Fit map" onClick={fit}><Maximize /></Button>
+      <div className="absolute bottom-3 right-3 z-10 flex flex-col gap-1 rounded-xl border bg-background p-1.5 shadow-sm">
+        <Button variant="ghost" size="icon-sm" aria-label="Zoom in" onClick={() => zoomAt(1.3, size.w / 2, size.h / 2)}><Plus /></Button>
+        <Button variant="ghost" size="icon-sm" aria-label="Zoom out" onClick={() => zoomAt(1 / 1.3, size.w / 2, size.h / 2)}><Minus /></Button>
+        <Button variant="ghost" size="icon-sm" aria-label="Fit map" onClick={fit}><Maximize /></Button>
       </div>
     </div>
   )
